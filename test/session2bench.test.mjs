@@ -1,4 +1,4 @@
-﻿import test from 'node:test'
+import test from 'node:test'
 import assert from 'node:assert/strict'
 import { zstdCompressSync, zstdDecompressSync } from 'node:zlib'
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
@@ -1885,7 +1885,9 @@ test('validate 无密钥时跳过 judge，而不是逐条记 judge error', () =>
 })
 
 test('runCheck 超时记为 error 而不是 fail', () => {
-  const r = runCheck('Start-Sleep -Seconds 3', { cwd: process.cwd(), timeoutMs: 300 })
+  // 用平台对应的阻塞命令：runCheck 会挑 sh/pwsh/cmd 里第一个可用的 shell
+  const slow = process.platform === 'win32' ? 'Start-Sleep -Seconds 3' : 'sleep 3'
+  const r = runCheck(slow, { cwd: process.cwd(), timeoutMs: 300 })
   assert.equal(r.status, 'error')
   assert.match(r.reason, /超时|终止/u)
   assert.equal(r.exitCode, null)

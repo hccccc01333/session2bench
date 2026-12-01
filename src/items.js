@@ -5,7 +5,7 @@
  * 工具调用还原出的 gold patch + 压缩后的执行轨迹。
  */
 
-import { posix, isAbsolute, relative, sep } from 'node:path'
+import { posix, win32 } from 'node:path'
 import { buildTurns, argsOf } from './turns.js'
 import { isRequirement, isAcceptance, isCorrection, buildRubric, findCheckCommand } from './rubric.js'
 
@@ -20,11 +20,16 @@ const TEMP_FILE = /(^|[\\/])\.tmp_|~$|\.log$/iu
 function displayPath(file, cwd) {
   if (typeof file !== 'string' || file === '') return null
   const normalized = file.replace(/\\/gu, '/')
-  if (cwd && isAbsolute(file)) {
-    const rel = relative(cwd, file).split(sep).join('/')
+  // 会话可能来自另一个平台：Windows 会话在 Linux 上分析（或反过来）。
+  // path.isAbsolute() 按运行平台判定，会把 `D:\work\a.py` 当成相对路径，
+  // 结果工作区外的绝对路径混进 gold、相对路径也算错。所以按路径形状选 API。
+  const windowsStyle = /^[A-Za-z]:[\\/]/u.test(file) || file.startsWith('\\\\')
+  const api = windowsStyle ? win32 : posix
+  if (cwd && api.isAbsolute(file)) {
+    const rel = api.relative(cwd, file).split(/[\\/]/u).join('/')
     // rel 可能恰好是 '..'（写到 cwd 的父目录本身），它不以 '../' 开头，
     // 旧判断会放行这个非法路径；虽然快照层还会拦一次，但源头就该拒绝。
-    if (!rel || rel === '..' || rel.startsWith('../') || isAbsolute(rel)) return null
+    if (!rel || rel === '..' || rel.startsWith('../') || api.isAbsolute(rel)) return null
     return rel
   }
   if (normalized.split('/').includes('..')) return null
