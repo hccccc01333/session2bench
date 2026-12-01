@@ -1,0 +1,39 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: node ${{ matrix.node }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: 环境信息
+        run: node --version
+
+      - name: 运行测试
+        run: npm test
+
+      # 示例会话是全套命令里唯一不需要真实会话的入口，冒烟失败说明发布物不可用
+      - name: 冒烟测试（示例会话）
+        run: node src/cli.js grow examples/demo-session
+
+      - name: 泄露扫描（示例数据除外）
+        run: node tools/leak-scan.mjs
+        continue-on-error: true

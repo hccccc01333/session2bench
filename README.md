@@ -1,5 +1,8 @@
 # session2bench
 
+[![test](https://github.com/hccccc01333/session2bench/actions/workflows/test.yml/badge.svg)](https://github.com/hccccc01333/session2bench/actions/workflows/test.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 把真实开发会话变成 benchmark 数据集，并且**度量一段会话到底能不能长出可用的评测题**。
 
 一个独立的命令行工具和研究项目——**不是编辑器插件，不依赖任何评测平台，也没有运行时耦合**。当前支持的会话格式是 DeepSeek Harness（DSH）的 `.jsonl` / `.jsonl.zstd`；解析器是独立的，换格式只需替换一个模块。零外部依赖。
