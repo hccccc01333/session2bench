@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>测评集复核 | session2bench</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#items">跳到条目列表</a>
+
+  <header class="page-header">
+    <h1>测评集复核</h1>
+    <p id="summary" role="status">正在载入…</p>
+    <div class="progress-row">
+      <label for="review-progress">复核进度</label>
+      <progress id="review-progress" max="0" value="0"></progress>
+      <output id="progress-text" for="review-progress"></output>
+    </div>
+  </header>
+
+  <main>
+    <search aria-labelledby="filter-heading">
+      <h2 id="filter-heading" class="visually-hidden">筛选条目</h2>
+      <form id="filter-form" action="/" method="get">
+        <div class="field">
+          <label for="q">搜索需求或 ID</label>
+          <input type="search" id="q" name="q" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+        </div>
+        <div class="field">
+          <label for="decision-filter">复核状态</label>
+          <select id="decision-filter" name="decision">
+            <option value="all">全部</option>
+            <option value="待定">待定</option>
+            <option value="采纳">采纳</option>
+            <option value="拒绝">拒绝</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tier-filter">质量等级</label>
+          <select id="tier-filter" name="tier">
+            <option value="all">全部</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+          </select>
+        </div>
+        <button type="submit">筛选</button>
+      </form>
+    </search>
+
+    <section class="bulk-bar" aria-labelledby="bulk-heading">
+      <h2 id="bulk-heading">批量操作</h2>
+      <p id="selection-count">未选择条目</p>
+      <div class="bulk-actions">
+        <button type="button" id="bulk-accept">采纳所选</button>
+        <button type="button" id="bulk-reject">拒绝所选</button>
+        <button type="button" id="bulk-pending">重置为待定</button>
+        <button type="button" id="download-yaml">导出 benchmark YAML</button>
+        <button type="button" id="download-jsonl">导出 JSONL</button>
+      </div>
+    </section>
+
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="items-caption">
+      <table id="items">
+        <caption id="items-caption">待复核条目</caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              <input type="checkbox" id="select-all" aria-label="选择当前筛选下的全部条目">
+            </th>
+            <th scope="col">ID</th>
+            <th scope="col">需求</th>
+            <th scope="col">质量</th>
+            <th scope="col">状态</th>
+            <th scope="col">验证</th>
+            <th scope="col">决策</th>
+            <th scope="col">操作</th>
+          </tr>
+        </thead>
+        <tbody id="items-body">
+          <tr><td colspan="8">载入中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <dialog id="edit-dialog" aria-labelledby="dialog-title">
+    <form id="edit-form" method="dialog">
+      <h2 id="dialog-title">复核条目</h2>
+      <p id="dialog-id" class="mono"></p>
+
+      <fieldset>
+        <legend>决策</legend>
+        <div class="radio-row">
+          <input type="radio" id="decision-accept" name="decision" value="采纳">
+          <label for="decision-accept">采纳</label>
+          <input type="radio" id="decision-reject" name="decision" value="拒绝">
+          <label for="decision-reject">拒绝</label>
+          <input type="radio" id="decision-pending" name="decision" value="待定" checked>
+          <label for="decision-pending">待定</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="score">人工评分（0–100）</label>
+        <input type="number" id="score" name="score" min="0" max="100" step="1" inputmode="numeric" aria-describedby="score-hint">
+        <span id="score-hint" class="hint">留空表示保留自动评分。</span>
+      </div>
+
+      <div class="field">
+        <label for="prompt">需求</label>
+        <textarea id="prompt" name="prompt" rows="3" aria-describedby="prompt-hint"></textarea>
+        <span id="prompt-hint" class="hint">可改写为可独立理解的完整描述。</span>
+      </div>
+
+      <div class="field">
+        <label for="rubric">验收标准（每行一条）</label>
+        <textarea id="rubric" name="rubric" rows="8"></textarea>
+      </div>
+
+      <details>
+        <summary>前置需求</summary>
+        <pre id="context" role="region" aria-labelledby="context-label" tabindex="0"></pre>
+        <span id="context-label" class="visually-hidden">前置需求原文</span>
+      </details>
+
+      <details>
+        <summary>本轮关键步骤</summary>
+        <pre id="steps" role="region" aria-labelledby="steps-label" tabindex="0"></pre>
+        <span id="steps-label" class="visually-hidden">本轮助手回复与工具调用摘要</span>
+      </details>
+
+      <details>
+        <summary>原始规则稿与警告</summary>
+        <pre id="original" role="region" aria-labelledby="original-label" tabindex="0"></pre>
+        <span id="original-label" class="visually-hidden">原始规则稿与警告原文</span>
+      </details>
+
+      <menu>
+        <button type="button" id="cancel-btn">取消</button>
+        <button type="button" id="save-next-btn">保存并看下一条</button>
+        <button type="submit" id="save-btn">保存复核</button>
+      </menu>
+    </form>
+  </dialog>
+</body>
+</html>

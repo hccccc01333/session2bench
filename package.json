@@ -1,0 +1,32 @@
+{
+  "name": "session2bench",
+  "version": "0.2.0",
+  "private": false,
+  "license": "MIT",
+  "type": "module",
+  "description": "把 DSH 会话变成规范化 benchmark 数据集，并度量「会话能不能长出题」",
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "benchmark",
+    "evaluation",
+    "agent",
+    "dataset",
+    "deepseek-harness"
+  ],
+  "scripts": {
+    "build": "node src/cli.js build",
+    "grow": "node src/cli.js grow",
+    "health": "node src/cli.js health",
+    "loop": "node src/cli.js loop",
+    "inspect": "node src/cli.js inspect",
+    "stats": "node src/cli.js stats",
+    "export": "node src/cli.js export",
+    "verify": "node src/cli.js verify",
+    "doctor": "node src/cli.js doctor",
+    "help": "node src/cli.js help",
+    "demo": "node src/cli.js grow examples/demo-session",
+    "test": "node --test test/*.test.mjs"
+  }
+}

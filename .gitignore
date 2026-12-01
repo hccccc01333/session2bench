@@ -1,0 +1,39 @@
+﻿# 依赖（本项目零外部依赖，这里只为防误提交）
+node_modules/
+
+# 真实会话产出：含个人路径与私有项目源码，不进仓库
+/dataset/
+/dataset-go/
+*.jsonl
+!examples/**/*.jsonl
+*.review.md
+
+# 中间产物
+/snapshots/
+/workspaces/
+*.zstd
+*.snapshot.jsonl
+*.materialized.jsonl
+
+# 各类报告（跑命令会重新生成）
+doctor-report.md
+health-report.md
+grow-report.md
+loop-report.md
+quality-gate.md
+gradeaudit-report.md
+validation-report.md
+verify-report.md
+curation-report.md
+distinguish-report.md
+agent-report.md
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 本地记录：含真实路径与项目名，不发布
+FINAL-BENCHMARK-REPORT.md
+check-report.md
